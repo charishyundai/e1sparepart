@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16201d">
+<title>HMMS Close</title>
+<link rel="icon" href="favicon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,Arial,sans-serif;background:#16201d;color:#eef3f1;font-size:15px}
+header{padding:14px 16px 6px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}
+.sub{color:#9fb0aa;font-size:13px;padding:0 16px 10px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 12px;background:#2a3833;color:#eef3f1}
+button.p{background:#36b39a;color:#06231c;font-weight:700}
+button.g{background:#3a6fd8;color:#fff;font-weight:700}
+.c{margin:0 12px 12px;background:#1f2b27;border:1px solid #2f3e39;border-radius:14px;padding:12px}
+.pj{font-weight:700;font-size:16px}
+.mt{color:#9fb0aa;font-size:13px;margin-top:2px}
+.ord{display:flex;align-items:center;justify-content:space-between;margin:12px 0;padding:10px 12px;background:#16201d;border-radius:10px}
+.ord small{display:block;color:#9fb0aa;font-size:12px}
+.ord b{font-size:22px;letter-spacing:.5px}
+.ph{display:flex;gap:10px}
+.ph div{flex:1;text-align:center}
+.ph img{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:8px;background:#fff;display:block;margin-bottom:6px}
+.ph button{width:100%;font-size:13px}
+.ph .done{background:#24493f;color:#9be3d2}
+.cl{width:100%;margin-top:12px}
+.e{margin:30px 16px;text-align:center;color:#9fb0aa}
+.tip{margin:0 12px 16px;color:#7f918b;font-size:12px;line-height:1.5}
+</style></head>
+<body>
+<header><h1>Close borrow in HMMS</h1><button id="rf">Refresh</button></header>
+<div class="sub" id="st">Loading…</div>
+<div id="L"></div>
+<div class="tip">1. Copy the Order No. &nbsp;2. Save both photos (they go to Gallery → Download). &nbsp;3. Close the borrow in HMMS. &nbsp;4. Tap <b>Closed in HMMS</b> here.</div>
+<script>
+var APP_LINK='https:/'+'/script.google.com/macros/s/AKfycbx2C5StSOynhII3iDyZevmu-_x-Q5MVUHYs47AUHS7s668LEdaCqpMwFG8xhFqDFZV0/exec';
+var K=(location.search.match(/[?&]k=([a-f0-9]+)/)||[])[1]||'';
+try{if(K)localStorage.setItem('hkk',K);else K=localStorage.getItem('hkk')||''}catch(e){}
+var IMG={},ARM='';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function call(q,cb){var x=new XMLHttpRequest();x.open('GET',APP_LINK+'?hk='+K+'&'+q+'&_='+Date.now());x.timeout=60000;
+ x.onload=function(){var r;try{r=JSON.parse(x.responseText)}catch(e){cb('The server answer could not be read');return}if(!r.ok){cb(r.e==='LINK_INVALID'?'This link is not valid any more. Get a new link from the laptop.':r.e);return}cb(null,r.d)};
+ x.onerror=x.ontimeout=function(){cb('No internet connection')};x.send()}
+function load(){if(!K){$('st').textContent='Open the link from the laptop (Borrow → Close in HMMS → HMMS phone link).';return}
+ $('st').textContent='Loading…';call('op=list',function(e,L){if(e){$('st').textContent=e;return}
+  $('st').textContent=L.length?L.length+' borrow'+(L.length===1?'':'s')+' ready to close':'';
+  $('L').innerHTML=L.length?L.map(function(r){return '<div class="c" id="c'+r.id+'"><div class="pj">'+esc(r.pj)+'</div><div class="mt">'+esc(r.part)+(r.bn?' · Borrow '+esc(r.bn):'')+'</div>'+
+   '<div class="ord"><div><small>Order No.</small><b>'+esc(r.ord)+'</b></div><button class="p" data-a="cp" data-v="'+esc(r.ord)+'">Copy</button></div>'+
+   '<div class="ph"><div><img id="i-he-'+r.id+'" alt=""><button data-a="sv" data-id="'+r.id+'" data-w="he" data-n="'+esc('Helios '+r.ord)+'">Save Helios</button></div><div><img id="i-po-'+r.id+'" alt=""><button data-a="sv" data-id="'+r.id+'" data-w="po" data-n="'+esc('PO '+r.ord)+'">Save PO</button></div></div>'+
+   '<button class="g cl" data-a="cl" data-id="'+r.id+'">Closed in HMMS</button></div>'}).join(''):'<div class="e">Nothing to close. New borrows appear here after the Helios screenshot is added on the laptop.</div>';
+  L.forEach(function(r){img(r.id,'he');img(r.id,'po')})})}
+function img(id,w,cb){var k=id+w;if(IMG[k]){if(cb)cb(IMG[k]);return}call('op=img&id='+id+'&w='+w,function(e,f){if(e){if(cb)alertish(e);return}
+ var b=atob(f.base64),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);var u=URL.createObjectURL(new Blob([a],{type:f.jenis||'image/jpeg'}));IMG[k]=u;var el=$('i-'+w+'-'+id);if(el)el.src=u;if(cb)cb(u)})}
+function alertish(t){$('st').textContent=t}
+function copy(v,b){var ok=false;try{var t=document.createElement('textarea');t.value=v;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');document.body.removeChild(t)}catch(e){}
+ if(!ok&&navigator.clipboard)navigator.clipboard.writeText(v);b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},2000)}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(!b)return;var a=b.getAttribute('data-a');
+ if(b.id==='rf'){IMG={};load();return}
+ if(a==='cp'){copy(b.getAttribute('data-v'),b);return}
+ if(a==='sv'){var id=b.getAttribute('data-id'),w=b.getAttribute('data-w');b.textContent='Saving…';img(id,w,function(u){var l=document.createElement('a');l.href=u;l.download=b.getAttribute('data-n').replace(/[^\w ]+/g,'')+'.jpg';document.body.appendChild(l);l.click();document.body.removeChild(l);b.textContent='Saved ✓';b.className='done'});return}
+ if(a==='cl'){var id2=b.getAttribute('data-id');if(ARM!==id2){ARM=id2;b.textContent='Tap again to confirm';setTimeout(function(){if(ARM===id2){ARM='';b.textContent='Closed in HMMS'}},4000);return}
+  ARM='';b.textContent='Saving…';b.disabled=true;call('op=close&id='+id2,function(e){if(e){b.disabled=false;b.textContent='Closed in HMMS';alertish(e);return}var c=$('c'+id2);if(c)c.parentNode.removeChild(c);$('st').textContent='Closed ✓ · the borrow is closed in the app too'})}});
+load();
+</script>
+</body></html>
