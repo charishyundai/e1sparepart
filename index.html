@@ -18,11 +18,14 @@ html,body{margin:0;height:100%;min-height:100vh;background:#151b1a;overflow:hidd
 #probe{position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 #ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e6cba8;font:600 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #ld img{width:84px;height:84px;border-radius:22px}
+.qsp{width:28px;height:28px;border-radius:50%;border:3px solid #c9d3de;border-top-color:#003da5;animation:qsp .8s linear infinite}
+@keyframes qsp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="probe"></div>
 <div id="ld"><img src="icons/icon-192.png" alt=""><span>E1 Sparepart Control</span></div>
+<script>if(/[?&]q=[a-f0-9]{24}/.test(location.search)){document.getElementById('ld').style.visibility='hidden';document.documentElement.style.background='#f2f4f7'}</script>
 <iframe id="app" title="E1 Sparepart Control" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
 <script>
 // Link of the Apps Script web app (Deploy > Manage deployments > Web app URL, ends with /exec)
@@ -119,8 +122,17 @@ var APP_LINK = 'https:/'+'/script.google.com/macros/s/AKfycbx2C5StSOynhII3iDyZev
   f.onload = function () { document.getElementById('ld').style.display = 'none'; fit(); };
   // signing link for customers (BAST / BAPP): ?sign=... is passed on to the app
   var sg = (location.search.match(/[?&]sign=([a-f0-9]{24,40})/) || [])[1] || '';
-  f.src = APP_LINK + sep + 'pwa=1&sat=' + v.t + '&sab=' + v.b + '&sa=' + v.sa + (sg ? '&sign=' + sg : '');
-  if (!sg && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // quotation page for customers: ?q=... is passed on to the app (shown with Hyundai branding, not the GOELTOM app)
+  var qo = (location.search.match(/[?&]q=([a-f0-9]{24,40})/) || [])[1] || '';
+  if (qo) {
+    document.title = 'Quotation · PT Hyundai Elevator Indonesia';
+    document.documentElement.style.background = document.body.style.background = f.style.background = '#f2f4f7';
+    var ld = document.getElementById('ld'); ld.innerHTML = '<span class="qsp"></span>'; ld.style.color = '#5e6b79'; ld.style.visibility = 'visible';
+    var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.setAttribute('content', '#ffffff');
+    var mf = document.querySelector('link[rel=manifest]'); if (mf) mf.parentNode.removeChild(mf);
+  }
+  f.src = APP_LINK + sep + 'pwa=1&sat=' + v.t + '&sab=' + v.b + '&sa=' + v.sa + (sg ? '&sign=' + sg : '') + (qo ? '&q=' + qo : '');
+  if (!sg && !qo && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
 </body>
